@@ -1,0 +1,5 @@
+<main class="p-8">
+  <h1 class="text-3xl font-bold text-uco-gold">Panel del docente</h1>
+  <p class="mt-2">Hola, {{ auth.currentUser()?.name }}</p>
+  <button type="button" (click)="logout()" class="mt-4 rounded-xl bg-uco-emerald px-4 py-2">Salir</button>
+</main>
