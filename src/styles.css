@@ -5,4 +5,24 @@
   --color-uco-emerald: #047857;
   --color-uco-gold: #facc15;
   --color-uco-amber: #eab308;
+
+  --animate-appear: appear 0.35s ease-out;
+
+  @keyframes appear {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: none; }
+  }
+}
+
+@layer base {
+  button:not(:disabled) { cursor: pointer; }
+
+  :focus-visible {
+    outline: 2px solid var(--color-uco-gold);
+    outline-offset: 2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; transition: none !important; }
 }
