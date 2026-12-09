@@ -1,4 +1,50 @@
-<main class="rounded-3xl border border-white/10 bg-white/5 p-6">
-  <h1 class="text-2xl font-bold text-uco-gold">Panel del docente</h1>
-  <p class="mt-2 text-slate-300">Aquí estarán los intentos y el formulario de notas.</p>
+<main class="space-y-4">
+  <app-grade-form [attempt]="selected()" (saved)="selected.set(null)" (cancelled)="selected.set(null)" />
+
+  <section class="rounded-3xl border border-white/10 bg-white/5 p-6">
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <h1 class="text-2xl font-bold text-uco-gold">Intentos de estudiantes</h1>
+      <button type="button" (click)="restore()" class="rounded-xl border border-white/30 px-3 py-1 text-sm">
+        Restaurar datos
+      </button>
+    </div>
+
+    <div class="mt-4 overflow-x-auto">
+      <table class="w-full text-left text-sm">
+        <thead class="text-slate-400">
+          <tr>
+            <th class="p-2">Estudiante</th>
+            <th class="p-2">Correctas</th>
+            <th class="p-2">Incorrectas</th>
+            <th class="p-2">Automática</th>
+            <th class="p-2">Final</th>
+            <th class="p-2">Estado</th>
+            <th class="p-2">Acción</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of rows(); track row.id) {
+            <tr class="border-t border-white/10">
+              <td class="p-2">{{ row.studentName }}</td>
+              <td class="p-2 text-emerald-400">{{ row.correct }}</td>
+              <td class="p-2 text-red-400">{{ row.incorrect }}</td>
+              <td class="p-2">{{ row.autoGrade.toFixed(1) }}</td>
+              <td class="p-2 font-bold">{{ row.finalGrade.toFixed(1) }}</td>
+              <td class="p-2">
+                <span class="rounded-full px-3 py-1" [class]="statusView[row.status].classes">
+                  {{ statusView[row.status].label }}
+                </span>
+              </td>
+              <td class="p-2">
+                <button type="button" (click)="selected.set(row)" class="text-uco-gold underline"
+                  [attr.aria-label]="'Revisar a ' + row.studentName">Revisar</button>
+              </td>
+            </tr>
+          } @empty {
+            <tr><td colspan="7" class="p-4 text-slate-400">No hay intentos registrados.</td></tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
 </main>
