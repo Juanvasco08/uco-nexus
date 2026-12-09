@@ -17,6 +17,14 @@ export interface GradedAttempt extends Attempt {
   status: GradeStatus;
 }
 
+export interface ManualGrade {
+  studentName: string;
+  correct: number;
+  incorrect: number;
+  grade: number;
+  comment: string;
+}
+
 @Injectable({ providedIn: 'root' })
 export class AttemptService {
   private readonly storage = inject(StorageService);
@@ -68,15 +76,38 @@ export class AttemptService {
     return attempt;
   }
 
-  reviewAttempt(id: string, grade: number, comment = ''): void {
-    if (!Number.isFinite(grade) || grade < 0 || grade > this.grading.maxGrade) {
-      throw new RangeError('La nota debe estar entre 0.0 y 5.0');
-    }
+    reviewAttempt(id: string, grade: number, comment = ''): void {
+    this.assertValidGrade(grade);
     this.attempts.update((list) =>
       list.map((a) =>
         a.id === id ? { ...a, teacherGrade: grade, teacherComment: comment } : a,
       ),
     );
+  }
+
+  registerGrade(data: ManualGrade): void {
+    this.assertValidGrade(data.grade);
+
+    const name = data.studentName.trim();
+    const existing = this.attempts().find(
+      (a) => a.studentName.toLowerCase() === name.toLowerCase(),
+    );
+
+    const created = this.addAttempt({
+      studentId: existing?.studentId ?? `manual-${crypto.randomUUID()}`,
+      studentName: existing?.studentName ?? name,
+      totalQuestions: data.correct + data.incorrect,
+      correct: data.correct,
+      bestStreak: 0,
+    });
+
+    this.reviewAttempt(created.id, data.grade, data.comment);
+  }
+
+  private assertValidGrade(grade: number): void {
+    if (!Number.isFinite(grade) || grade < 0 || grade > this.grading.maxGrade) {
+      throw new RangeError('La nota debe estar entre 0.0 y 5.0');
+    }
   }
 
   reset(): void {

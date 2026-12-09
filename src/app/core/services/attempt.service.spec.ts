@@ -54,4 +54,23 @@ describe('AttemptService', () => {
     service.reset();
     expect(service.gradedAttempts().length).toBe(3);
   });
+
+    it('registra una nota manual a un estudiante existente', () => {
+    service.registerGrade({
+      studentName: 'laura gómez', correct: 8, incorrect: 2, grade: 4.2, comment: 'Taller',
+    });
+    const first = service.gradedAttempts()[0];
+    expect(first.studentId).toBe('stu-1');
+    expect(first.finalGrade).toBe(4.2);
+  });
+
+  it('no registra una nota inválida', () => {
+    expect(() =>
+      service.registerGrade({
+        studentName: 'Ana', correct: 1, incorrect: 0, grade: 9, comment: 'Error',
+      }),
+    ).toThrow(RangeError);
+    expect(service.gradedAttempts().length).toBe(3);
+  });
 });
+
