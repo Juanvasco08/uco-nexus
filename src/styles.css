@@ -1,1 +1,8 @@
-/* You can add global styles to this file, and also import other style files */
+@import "tailwindcss";
+
+@theme {
+  --color-uco-green: #005a32;
+  --color-uco-emerald: #047857;
+  --color-uco-gold: #facc15;
+  --color-uco-amber: #eab308;
+}
