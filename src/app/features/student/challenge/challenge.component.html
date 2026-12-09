@@ -1,0 +1,70 @@
+<main class="space-y-4">
+  @if (phase() === 'ready') {
+    <section class="rounded-3xl bg-gradient-to-br from-uco-green to-uco-emerald p-8 text-center">
+      <h1 class="text-3xl font-bold">Reto Nexus</h1>
+      <p class="mt-2">{{ total }} preguntas · {{ seconds }} segundos cada una · mantén tu racha</p>
+      <button type="button" (click)="start()" class="mt-6 rounded-xl bg-uco-gold px-6 py-2 font-semibold text-slate-950">
+        Comenzar
+      </button>
+    </section>
+  } @else {
+    <section class="grid grid-cols-2 gap-3 md:grid-cols-5" aria-label="Marcador">
+      <app-stat-card label="Tiempo" [value]="secondsLeft()" [tone]="secondsLeft() <= 5 ? 'danger' : 'neutral'" />
+      <app-stat-card label="Racha" [value]="streak()" tone="gold" />
+      <app-stat-card label="Puntaje" [value]="score()" />
+      <app-stat-card label="Correctas" [value]="correct()" tone="success" />
+      <app-stat-card label="Incorrectas" [value]="incorrect()" tone="danger" />
+    </section>
+
+    @if (phase() === 'finished') {
+      <section class="rounded-3xl border border-white/10 bg-white/5 p-8 text-center">
+        <p class="text-slate-400">Tu calificación</p>
+        <p class="mt-2 text-6xl font-bold"
+          [class.text-uco-gold]="status() === 'outstanding'"
+          [class.text-emerald-400]="status() === 'passed'"
+          [class.text-red-400]="status() === 'failed'">
+          {{ grade().toFixed(1) }}
+        </p>
+        <p class="mt-2">Mejor racha: {{ bestStreak() }}</p>
+        <div class="mt-6 flex justify-center gap-3">
+          <button type="button" (click)="start()" class="rounded-xl bg-uco-gold px-4 py-2 font-semibold text-slate-950">
+            Repetir
+          </button>
+          <a routerLink="/student" class="rounded-xl border border-white/30 px-4 py-2">Volver al panel</a>
+        </div>
+      </section>
+    } @else {
+      <section class="rounded-3xl border border-white/10 bg-white/5 p-6">
+        <p class="text-sm text-uco-gold">{{ question().category }} · {{ index() + 1 }} de {{ total }}</p>
+        <h2 class="mt-2 text-xl font-semibold">{{ question().text }}</h2>
+
+        <div class="mt-4 grid gap-3 md:grid-cols-2">
+          @for (option of question().options; track option) {
+            <button type="button" (click)="answer($index)" [disabled]="phase() === 'feedback'"
+              class="rounded-xl border p-4 text-left" [class]="optionClass($index)">
+              {{ option }}
+            </button>
+          }
+        </div>
+
+        @if (phase() === 'feedback') {
+          <div class="mt-4 rounded-xl bg-slate-900 p-4" role="status">
+            <p class="font-semibold">
+              @if (selected() === question().correctIndex) {
+                ¡Correcto!
+              } @else if (selected() === null) {
+                Se acabó el tiempo
+              } @else {
+                Incorrecto
+              }
+            </p>
+            <p class="mt-1 text-slate-300">{{ question().explanation }}</p>
+            <button type="button" (click)="next()" class="mt-3 rounded-xl bg-uco-emerald px-4 py-2">
+              {{ isLast() ? 'Ver resultado' : 'Siguiente' }}
+            </button>
+          </div>
+        }
+      </section>
+    }
+  }
+</main>
