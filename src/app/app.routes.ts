@@ -4,19 +4,19 @@ import { roleGuard } from './core/guards/role.guard';
 import { LoginComponent } from './features/auth/login/login.component';
 import { StudentDashboardComponent } from './features/student/dashboard/student-dashboard.component';
 import { TeacherDashboardComponent } from './features/teacher/dashboard/teacher-dashboard.component';
+import { HomeLayoutComponent } from './layout/home-layout/home-layout.component';
 
 export const routes: Routes = [
   { path: 'login', component: LoginComponent },
-  {
-    path: 'student',
-    component: StudentDashboardComponent,
-    canActivate: [authGuard, roleGuard('student')],
-  },
-  {
-    path: 'teacher',
-    component: TeacherDashboardComponent,
-    canActivate: [authGuard, roleGuard('teacher')],
-  },
   { path: '', pathMatch: 'full', redirectTo: 'login' },
+  {
+    path: '',
+    component: HomeLayoutComponent,
+    canActivate: [authGuard],
+    children: [
+      { path: 'student', component: StudentDashboardComponent, canActivate: [roleGuard('student')] },
+      { path: 'teacher', component: TeacherDashboardComponent, canActivate: [roleGuard('teacher')] },
+    ],
+  },
   { path: '**', redirectTo: 'login' },
 ];
