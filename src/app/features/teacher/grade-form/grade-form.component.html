@@ -1,0 +1,58 @@
+<form [formGroup]="form" (ngSubmit)="submit()" novalidate
+  class="rounded-3xl border border-white/10 bg-white/5 p-6">
+  <h2 class="text-xl font-semibold">{{ attempt() ? 'Ajustar nota' : 'Registrar nota' }}</h2>
+
+  <div class="mt-4 grid gap-4 md:grid-cols-4">
+    <label class="text-sm md:col-span-2">Estudiante
+      <input formControlName="studentName"
+        class="mt-1 w-full rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 disabled:opacity-50" />
+      @if (showError('studentName')) { <span class="text-red-400">Mínimo 3 letras</span> }
+    </label>
+
+    <label class="text-sm">Correctas
+      <input type="number" min="0" max="100" formControlName="correct"
+        class="mt-1 w-full rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 disabled:opacity-50" />
+      @if (showError('correct')) { <span class="text-red-400">Entero de 0 a 100</span> }
+    </label>
+
+    <label class="text-sm">Incorrectas
+      <input type="number" min="0" max="100" formControlName="incorrect"
+        class="mt-1 w-full rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 disabled:opacity-50" />
+      @if (showError('incorrect')) { <span class="text-red-400">Entero de 0 a 100</span> }
+    </label>
+
+    <label class="text-sm">Nota final
+      <input type="number" min="0" max="5" step="0.1" formControlName="grade"
+        class="mt-1 w-full rounded-xl border border-slate-700 bg-slate-900 px-3 py-2" />
+      @if (showError('grade')) { <span class="text-red-400">Obligatoria, de 0.0 a 5.0</span> }
+    </label>
+
+    <label class="text-sm md:col-span-3">Comentario
+      <input formControlName="comment"
+        class="mt-1 w-full rounded-xl border border-slate-700 bg-slate-900 px-3 py-2" />
+      @if (showError('comment')) { <span class="text-red-400">Mínimo 5 caracteres</span> }
+    </label>
+  </div>
+
+  @if (form.hasError('noAnswers') && form.controls.grade.touched) {
+    <p class="mt-2 text-sm text-red-400">Debe haber al menos una respuesta</p>
+  }
+
+  <div class="mt-4 flex flex-wrap items-center gap-3 rounded-xl bg-slate-900 p-4" aria-live="polite">
+    <span class="text-slate-400">Vista previa:</span>
+    <span>Automática {{ preview().auto.toFixed(1) }}</span>
+    <span class="text-2xl font-bold">{{ preview().final.toFixed(1) }}</span>
+    <span class="rounded-full px-3 py-1 text-sm" [class]="statusView[preview().status].classes">
+      {{ statusView[preview().status].label }}
+    </span>
+  </div>
+
+  <div class="mt-4 flex gap-3">
+    <button type="submit" class="rounded-xl bg-uco-gold px-4 py-2 font-semibold text-slate-950">Guardar</button>
+    @if (attempt()) {
+      <button type="button" (click)="cancelled.emit()" class="rounded-xl border border-white/30 px-4 py-2">
+        Cancelar
+      </button>
+    }
+  </div>
+</form>
