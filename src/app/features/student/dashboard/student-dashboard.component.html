@@ -1,8 +1,50 @@
-<main class="rounded-3xl border border-white/10 bg-white/5 p-6">
-  <h1 class="text-2xl font-bold text-uco-gold">Panel del estudiante</h1>
-  <p class="mt-2 text-slate-300">Pon a prueba lo que sabes.</p>
-  <a routerLink="/student/challenge"
-    class="mt-4 inline-block rounded-xl bg-uco-gold px-5 py-2 font-semibold text-slate-950">
-    Jugar el reto
-  </a>
+<main class="space-y-4">
+  <section class="flex flex-wrap items-center justify-between gap-4 rounded-3xl bg-gradient-to-br from-uco-green to-uco-emerald p-6">
+    <div>
+      <h1 class="text-2xl font-bold">Panel del estudiante</h1>
+      <p class="mt-1 text-emerald-100">Pon a prueba lo que sabes y supera tu mejor nota.</p>
+    </div>
+    <a routerLink="/student/challenge" class="rounded-xl bg-uco-gold px-5 py-2 font-semibold text-slate-950">
+      Jugar el reto
+    </a>
+  </section>
+
+  <h2 class="text-xl font-semibold">Mi historial</h2>
+
+  <section class="grid gap-3 md:grid-cols-2">
+    @for (attempt of history(); track attempt.id) {
+      <article class="rounded-2xl border border-white/10 bg-white/5 p-4">
+        <div class="flex items-start justify-between">
+          <div>
+            <p class="text-sm text-slate-400">{{ attempt.createdAt | date: 'dd/MM/yyyy HH:mm' }}</p>
+            <p class="mt-1 text-4xl font-bold">{{ attempt.finalGrade.toFixed(1) }}</p>
+          </div>
+          <span class="rounded-full px-3 py-1 text-sm" [class]="statusView[attempt.status].classes">
+            {{ statusView[attempt.status].label }}
+          </span>
+        </div>
+
+        <div class="mt-3 h-2 overflow-hidden rounded-full bg-red-500/60" aria-hidden="true">
+          <div class="h-full bg-emerald-400" [style.width.%]="(attempt.correct / attempt.totalQuestions) * 100"></div>
+        </div>
+
+        <p class="mt-2 text-sm">
+          <span class="text-emerald-400">{{ attempt.correct }} correctas</span> ·
+          <span class="text-red-400">{{ attempt.incorrect }} incorrectas</span> ·
+          mejor racha {{ attempt.bestStreak }}
+        </p>
+
+        @if (attempt.teacherGrade !== undefined) {
+          <div class="mt-3 rounded-xl bg-slate-900 p-3 text-sm">
+            <p class="text-uco-gold">Ajustada por el docente (automática: {{ attempt.autoGrade.toFixed(1) }})</p>
+            @if (attempt.teacherComment) {
+              <p class="mt-1 text-slate-300">{{ attempt.teacherComment }}</p>
+            }
+          </div>
+        }
+      </article>
+    } @empty {
+      <p class="text-slate-400">Aún no tienes intentos. ¡Juega tu primer reto!</p>
+    }
+  </section>
 </main>
