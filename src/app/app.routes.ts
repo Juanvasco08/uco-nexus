@@ -8,16 +8,31 @@ import { HomeLayoutComponent } from './layout/home-layout/home-layout.component'
 import { ChallengeComponent } from './features/student/challenge/challenge.component';
 
 export const routes: Routes = [
-  { path: 'login', component: LoginComponent },
+  { path: 'login', component: LoginComponent, title: 'Ingresar · UCO Nexus' },
   { path: '', pathMatch: 'full', redirectTo: 'login' },
   {
     path: '',
     component: HomeLayoutComponent,
     canActivate: [authGuard],
     children: [
-      { path: 'student', component: StudentDashboardComponent, canActivate: [roleGuard('student')] },
-      { path: 'student/challenge', component: ChallengeComponent, canActivate: [roleGuard('student')] },
-      { path: 'teacher', component: TeacherDashboardComponent, canActivate: [roleGuard('teacher')] },
+      {
+        path: 'student',
+        component: StudentDashboardComponent,
+        canActivate: [roleGuard('student')],
+        title: 'Mi panel · UCO Nexus',
+      },
+      {
+        path: 'student/challenge',
+        component: ChallengeComponent,
+        canActivate: [roleGuard('student')],
+        title: 'Reto · UCO Nexus',
+      },
+      {
+        path: 'teacher',
+        component: TeacherDashboardComponent,
+        canActivate: [roleGuard('teacher')],
+        title: 'Docente · UCO Nexus',
+      },
     ],
   },
   { path: '**', redirectTo: 'login' },
