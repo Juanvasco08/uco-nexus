@@ -1,0 +1,27 @@
+<header class="border-b border-white/10 bg-uco-green">
+  <nav class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 p-4">
+    <a [routerLink]="isTeacher() ? '/teacher' : '/student'" class="text-xl font-bold">
+      UCO <span class="text-uco-gold">Nexus</span>
+    </a>
+
+    <div class="flex items-center gap-3 text-sm">
+      <span>{{ auth.currentUser()?.name }}</span>
+      <span class="rounded-full bg-uco-gold px-3 py-1 font-semibold text-slate-950">
+        {{ isTeacher() ? 'Docente' : 'Estudiante' }}
+      </span>
+      <button type="button" (click)="logout()" class="rounded-xl border border-white/30 px-3 py-1 hover:bg-white/10">
+        Salir
+      </button>
+    </div>
+  </nav>
+</header>
+
+<div class="mx-auto max-w-6xl space-y-6 p-4">
+  <section class="grid grid-cols-2 gap-3 md:grid-cols-4" aria-label="Resumen">
+    @for (counter of counters(); track counter.label) {
+      <app-stat-card [label]="counter.label" [value]="counter.value" [tone]="counter.tone" />
+    }
+  </section>
+
+  <router-outlet />
+</div>
