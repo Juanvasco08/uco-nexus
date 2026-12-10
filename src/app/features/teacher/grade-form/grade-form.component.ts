@@ -7,6 +7,7 @@ import { map } from 'rxjs';
 import { AttemptService, GradedAttempt } from '../../../core/services/attempt.service';
 import { GradingService } from '../../../core/services/grading.service';
 import { STATUS_VIEW } from '../../../shared/status-view';
+import { formatGrade, toFiniteNumber } from '../../../shared/utils/text.utils';
 
 const minText = (min: number): ValidatorFn => (control) =>
   String(control.value ?? '').trim().length >= min ? null : { minText: true };
@@ -34,6 +35,7 @@ export class GradeFormComponent {
   readonly saved = output<void>();
   readonly cancelled = output<void>();
   readonly statusView = STATUS_VIEW;
+  readonly fmt = formatGrade;
 
   readonly form = this.fb.group(
     {
@@ -54,10 +56,12 @@ export class GradeFormComponent {
   );
 
   readonly preview = computed(() => {
-    const { correct, incorrect, grade } = this.values();
+    const { grade } = this.values();
+    const correct = toFiniteNumber(this.values().correct);
+    const incorrect = toFiniteNumber(this.values().incorrect);
     const auto = this.grading.calculateGrade(correct, correct + incorrect);
-    const isValid = grade !== null && grade >= 0 && grade <= 5;
-    const final = isValid ? grade : auto;
+    const isValid = grade !== null && Number.isFinite(grade) && grade >= 0 && grade <= 5;
+    const final = isValid ? (grade as number) : auto;
     return { auto, final, status: this.grading.getStatus(final) };
   });
 
@@ -80,14 +84,20 @@ export class GradeFormComponent {
     }
 
     const value = this.form.getRawValue();
-    const grade = Math.round(value.grade! * 10) / 10;
+    const grade = Math.round(toFiniteNumber(value.grade) * 10) / 10;
     const comment = value.comment.trim();
     const attempt = this.attempt();
 
     if (attempt) {
       this.attempts.reviewAttempt(attempt.id, grade, comment);
     } else {
-      this.attempts.registerGrade({ ...value, grade, comment });
+      this.attempts.registerGrade({
+        studentName: value.studentName,
+        correct: toFiniteNumber(value.correct),
+        incorrect: toFiniteNumber(value.incorrect),
+        grade,
+        comment,
+      });
       this.form.reset();
     }
 

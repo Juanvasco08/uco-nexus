@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { QUESTIONS } from '../../../core/data/questions.data';
+import { QUESTIONS, ROUND_SIZE } from '../../../core/data/questions.data';
 import { AttemptService } from '../../../core/services/attempt.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { ChallengeComponent, QUESTION_SECONDS } from './challenge.component';
@@ -67,10 +67,10 @@ describe('ChallengeComponent', () => {
 
   it('califica y guarda al terminar', () => {
     component.start();
-    QUESTIONS.forEach(() => {
+    for (let i = 0; i < ROUND_SIZE; i++) {
       component.answer(right());
       component.next();
-    });
+    }
     expect(component.phase()).toBe('finished');
     expect(component.grade()).toBe(5);
     const saved = TestBed.inject(AttemptService).gradedAttempts();
@@ -83,5 +83,74 @@ describe('ChallengeComponent', () => {
     destroy();
     vi.advanceTimersByTime(30000);
     expect(component.incorrect()).toBe(0);
+  });
+
+  it('es de cultura general: cuatro opciones por pregunta', () => {
+    expect(QUESTIONS.length).toBeGreaterThan(0);
+    QUESTIONS.forEach((q) => {
+      expect(q.options.length).toBe(4);
+      expect(q.correctIndex).toBeGreaterThanOrEqual(0);
+      expect(q.correctIndex).toBeLessThan(4);
+    });
+  });
+
+  it('con 0 aciertos la nota es 0.0 y no hay NaN', () => {
+    component.start();
+    for (let i = 0; i < ROUND_SIZE; i++) {
+      component.answer(wrong());
+      component.next();
+    }
+    expect(component.phase()).toBe('finished');
+    expect(component.grade()).toBe(0);
+    expect(component.percentCorrect()).toBe(0);
+    expect(component.status()).toBe('failed');
+  });
+
+  it('si la imagen falla, vuelve a la ilustración con emoji', () => {
+    component.start();
+    component.onImageError();
+    expect(component.hasImage()).toBe(false);
+    expect(component.emoji().length).toBeGreaterThan(0);
+  });
+
+  it('recuerda el modo solo texto', () => {
+    component.toggleImages();
+    expect(component.showImages()).toBe(false);
+    expect(localStorage.getItem('uco-nexus.show-images')).toBe('false');
+  });
+
+  const playRound = (pick: () => number) => {
+    component.start();
+    for (let i = 0; i < component.total(); i++) {
+      component.answer(pick());
+      component.next();
+    }
+  };
+
+  it('cada intento trae preguntas nuevas, sin repetir las ya vistas', () => {
+    playRound(right);
+    const first = TestBed.inject(AttemptService).gradedAttempts()[0].answers!.map((a) => a.questionId);
+    expect(first.length).toBe(ROUND_SIZE);
+
+    playRound(right);
+    const second = TestBed.inject(AttemptService).gradedAttempts()[0].answers!.map((a) => a.questionId);
+    expect(second.some((id) => first.includes(id))).toBe(false);
+  });
+
+  it('guarda el detalle de cada respuesta para el docente', () => {
+    playRound(wrong);
+    const saved = TestBed.inject(AttemptService).gradedAttempts()[0];
+    expect(saved.answers!.every((a) => a.selected !== a.correctIndex)).toBe(true);
+    expect(saved.answers![0].options.length).toBe(4);
+  });
+
+  it('cuando se agotan las preguntas no deja jugar de nuevo', () => {
+    const rounds = Math.ceil(QUESTIONS.length / ROUND_SIZE);
+    for (let r = 0; r < rounds; r++) playRound(right);
+    expect(component.unseenCount()).toBe(0);
+    expect(component.exhausted()).toBe(true);
+    const before = TestBed.inject(AttemptService).gradedAttempts().length;
+    component.start();
+    expect(TestBed.inject(AttemptService).gradedAttempts().length).toBe(before);
   });
 });

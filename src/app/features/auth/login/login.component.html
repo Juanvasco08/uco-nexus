@@ -1,52 +1,192 @@
 <main class="animate-appear grid min-h-screen place-items-center p-4">
-      <div class="grid w-full max-w-4xl gap-4 md:grid-cols-2">
-    <section class="flex flex-col justify-between gap-8 rounded-3xl bg-gradient-to-br from-uco-green to-uco-emerald p-8">
-      <p class="text-sm font-semibold tracking-widest text-uco-gold">UCO</p>
-      <div>
-        <h1 class="text-4xl font-bold">UCO Nexus</h1>
-        <p class="mt-3 text-emerald-100">Aprende con retos, mide tu racha y recibe tu nota al instante.</p>
+  <div class="grid w-full max-w-5xl gap-5 md:grid-cols-[1.05fr_1fr]">
+
+    <!-- Panel institucional -->
+    <section appTilt="5"
+      class="hero-uco glass flex min-h-72 flex-col justify-between gap-8 p-8 md:p-10">
+      <div class="relative flex items-center justify-between">
+        <p class="pill bg-black/25 tracking-[0.3em] text-uco-gold">UCO</p>
+        <span class="text-5xl animate-float" aria-hidden="true">🎓</span>
       </div>
-      <p class="text-sm text-emerald-100">Universidad Católica de Oriente · Demo académica</p>
+      <div class="relative">
+        <h1 class="font-display text-5xl font-extrabold leading-tight md:text-6xl">
+          UCO <span class="text-gold-grad">Nexus</span>
+        </h1>
+        <p class="mt-4 max-w-sm text-lg text-emerald-50/90">
+          Pon a prueba tu cultura general, mantén tu racha y recibe tu nota al instante.
+        </p>
+        <ul class="mt-6 flex flex-wrap gap-2 text-sm">
+          <li class="pill bg-black/25 text-emerald-100">⚡ Retos cronometrados</li>
+          <li class="pill bg-black/25 text-emerald-100">🔥 Rachas</li>
+          <li class="pill bg-black/25 text-emerald-100">📊 Nota automática</li>
+        </ul>
+      </div>
+      <p class="relative text-sm text-emerald-100/80">Universidad Católica de Oriente · Demo académica</p>
     </section>
 
-    <section class="rounded-3xl border border-white/10 bg-white/5 p-8 backdrop-blur">
-      <h2 class="text-2xl font-semibold">Iniciar sesión</h2>
-
-      <form class="mt-6 space-y-4" [formGroup]="form" (ngSubmit)="submit()" novalidate>
-        <div>
-          <label for="email" class="text-sm text-slate-300">Correo</label>
-          <input id="email" type="email" formControlName="email" autocomplete="username"
-            class="mt-1 w-full rounded-xl border border-slate-700 bg-slate-900 px-4 py-2 focus:border-uco-gold focus:outline-none" />
-          @if (showError('email')) {
-            <p class="mt-1 text-sm text-red-400">Escribe un correo válido</p>
-          }
-        </div>
-
-        <div>
-          <label for="password" class="text-sm text-slate-300">Clave</label>
-          <input id="password" type="password" formControlName="password" autocomplete="current-password"
-            class="mt-1 w-full rounded-xl border border-slate-700 bg-slate-900 px-4 py-2 focus:border-uco-gold focus:outline-none" />
-          @if (showError('password')) {
-            <p class="mt-1 text-sm text-red-400">La clave debe tener al menos 6 caracteres</p>
-          }
-        </div>
-
-        @if (errorMessage()) {
-          <p role="alert" class="rounded-xl bg-red-500/10 p-3 text-sm text-red-300">{{ errorMessage() }}</p>
-        }
-
-        <button type="submit" class="w-full rounded-xl bg-uco-gold py-2 font-semibold text-slate-950 hover:bg-uco-amber">
-          Entrar
+    <!-- Formulario -->
+    <section class="glass p-6 md:p-8">
+      <div role="tablist" aria-label="Acceso"
+        class="grid grid-cols-2 gap-1 rounded-2xl bg-black/30 p-1 text-sm font-semibold">
+        <button type="button" role="tab" id="tab-login" [attr.aria-selected]="mode() === 'login'"
+          (click)="setMode('login')" class="rounded-xl py-2 transition"
+          [class]="mode() === 'login' ? 'bg-uco-gold text-slate-950 shadow-lg' : 'text-slate-300 hover:bg-white/10'">
+          Iniciar sesión
         </button>
-      </form>
-
-      <p class="mt-6 text-sm text-slate-400">Acceso rápido de prueba</p>
-      <div class="mt-2 grid grid-cols-2 gap-3">
-        <button type="button" (click)="quickAccess('student')"
-          class="rounded-xl border border-uco-emerald py-2 hover:bg-uco-emerald/20">Estudiante</button>
-        <button type="button" (click)="quickAccess('teacher')"
-          class="rounded-xl border border-uco-gold py-2 hover:bg-uco-gold/10">Docente</button>
+        <button type="button" role="tab" id="tab-register" [attr.aria-selected]="mode() === 'register'"
+          (click)="setMode('register')" class="rounded-xl py-2 transition"
+          [class]="mode() === 'register' ? 'bg-uco-gold text-slate-950 shadow-lg' : 'text-slate-300 hover:bg-white/10'">
+          Registrarse
+        </button>
       </div>
+
+      @if (mode() === 'login') {
+        <h2 class="mt-6 text-2xl font-bold">Bienvenido de nuevo</h2>
+        <p class="mt-1 text-sm text-slate-300">Ingresa con tu correo y tu clave.</p>
+
+        <form class="mt-5 space-y-4" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+          <div>
+            <label for="email" class="text-sm font-medium text-slate-200">Correo</label>
+            <input id="email" type="email" formControlName="email" appCleanPaste="email"
+              autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="nombre@correo.com"
+              [attr.aria-invalid]="showError('email')" class="field" />
+            @if (showError('email')) {
+              <p class="field-error">Escribe un correo válido</p>
+            }
+          </div>
+
+          <div>
+            <label for="password" class="text-sm font-medium text-slate-200">Clave</label>
+            <div class="relative">
+              <input id="password" [type]="showPassword() ? 'text' : 'password'" formControlName="password"
+                appCleanPaste="password" autocomplete="current-password" autocapitalize="none" spellcheck="false"
+                placeholder="Tu clave" [attr.aria-invalid]="showError('password')" class="field pr-12" />
+              <button type="button" (click)="toggleVisibility()" [attr.aria-pressed]="showPassword()"
+                [attr.aria-label]="showPassword() ? 'Ocultar clave' : 'Mostrar clave'"
+                class="absolute right-2 top-[0.55rem] rounded-lg px-2 py-1 text-lg hover:bg-white/10">
+                {{ showPassword() ? '🙈' : '👁️' }}
+              </button>
+            </div>
+            @if (showError('password')) {
+              <p class="field-error">La clave debe tener al menos 6 caracteres</p>
+            }
+          </div>
+
+          @if (errorMessage()) {
+            <p role="alert" class="animate-shake rounded-xl border border-red-400/30 bg-red-500/10 p-3 text-sm text-red-200">
+              {{ errorMessage() }}
+            </p>
+          }
+
+          <button type="submit" class="btn btn-gold w-full py-3">Entrar</button>
+        </form>
+
+        <div class="mt-6 space-y-2">
+          <p class="text-sm font-semibold text-slate-300">Credenciales de prueba</p>
+
+          @for (demo of demos; track demo.role) {
+            <details class="group rounded-2xl border border-white/10 bg-black/20 text-sm open:border-uco-gold/40 open:bg-black/30">
+              <summary class="flex cursor-pointer list-none items-center justify-between gap-2 px-4 py-3 font-semibold">
+                <span>{{ demo.icon }} {{ demo.label }}</span>
+                <span class="text-uco-gold transition-transform group-open:rotate-180" aria-hidden="true">▾</span>
+              </summary>
+              <div class="space-y-2 px-4 pb-4">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="text-slate-400">Correo:</span>
+                  <code class="rounded-lg bg-black/40 px-2 py-1 select-all">{{ demo.email }}</code>
+                  <button type="button" (click)="copy(demo.role + '-email', demo.email)" class="btn btn-ghost px-3 py-1 text-xs">
+                    {{ copied() === demo.role + '-email' ? '¡Copiado!' : 'Copiar' }}
+                  </button>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="text-slate-400">Clave:</span>
+                  <code class="rounded-lg bg-black/40 px-2 py-1 select-all">{{ demo.password }}</code>
+                  <button type="button" (click)="copy(demo.role + '-password', demo.password)" class="btn btn-ghost px-3 py-1 text-xs">
+                    {{ copied() === demo.role + '-password' ? '¡Copiado!' : 'Copiar' }}
+                  </button>
+                </div>
+                <button type="button" (click)="fillDemo(demo.role)" class="btn btn-emerald mt-1 w-full py-2 text-sm">
+                  Rellenar el formulario con estas credenciales
+                </button>
+              </div>
+            </details>
+          }
+        </div>
+      } @else {
+        <h2 class="mt-6 text-2xl font-bold">Crea tu cuenta</h2>
+        <p class="mt-1 text-sm text-slate-300">Las cuentas nuevas son de estudiante y entran directo al reto.</p>
+
+        <form class="mt-5 space-y-4" [formGroup]="registerForm" (ngSubmit)="register()" novalidate>
+          <div>
+            <label for="reg-name" class="text-sm font-medium text-slate-200">Nombre completo</label>
+            <input id="reg-name" type="text" formControlName="name" appCleanPaste="name" autocomplete="name"
+              placeholder="Tu nombre y apellido" [attr.aria-invalid]="showRegisterError('name')" class="field" />
+            @if (showRegisterError('name')) {
+              <p class="field-error">Escribe tu nombre (mínimo 3 letras)</p>
+            }
+          </div>
+
+          <div>
+            <label for="reg-email" class="text-sm font-medium text-slate-200">Correo</label>
+            <input id="reg-email" type="email" formControlName="email" appCleanPaste="email" autocomplete="email"
+              autocapitalize="none" spellcheck="false" placeholder="nombre@correo.com"
+              [attr.aria-invalid]="showRegisterError('email')" class="field" />
+            @if (showRegisterError('email')) {
+              <p class="field-error">Escribe un correo válido</p>
+            }
+          </div>
+
+          <div>
+            <label for="reg-password" class="text-sm font-medium text-slate-200">Clave</label>
+            <div class="relative">
+              <input id="reg-password" [type]="showPassword() ? 'text' : 'password'" formControlName="password"
+                appCleanPaste="password" autocomplete="new-password" autocapitalize="none" spellcheck="false"
+                placeholder="Mínimo 6 caracteres" [attr.aria-invalid]="showRegisterError('password')"
+                class="field pr-12" />
+              <button type="button" (click)="toggleVisibility()" [attr.aria-pressed]="showPassword()"
+                [attr.aria-label]="showPassword() ? 'Ocultar clave' : 'Mostrar clave'"
+                class="absolute right-2 top-[0.55rem] rounded-lg px-2 py-1 text-lg hover:bg-white/10">
+                {{ showPassword() ? '🙈' : '👁️' }}
+              </button>
+            </div>
+            @if (showRegisterError('password')) {
+              <p class="field-error">La clave debe tener al menos 6 caracteres</p>
+            }
+            <div class="mt-2 flex items-center gap-2" aria-live="polite">
+              <div class="grid flex-1 grid-cols-4 gap-1" aria-hidden="true">
+                @for (bar of [1, 2, 3, 4]; track bar) {
+                  <span class="h-1.5 rounded-full transition-colors"
+                    [class]="strength() >= bar ? (strength() >= 3 ? 'bg-emerald-400' : 'bg-uco-gold') : 'bg-white/15'"></span>
+                }
+              </div>
+              <span class="text-xs text-slate-400">{{ strengthLabel() }}</span>
+            </div>
+          </div>
+
+          <div>
+            <label for="reg-confirm" class="text-sm font-medium text-slate-200">Repite la clave</label>
+            <input id="reg-confirm" [type]="showPassword() ? 'text' : 'password'" formControlName="confirm"
+              appCleanPaste="password" autocomplete="new-password" autocapitalize="none" spellcheck="false"
+              placeholder="Escríbela otra vez" [attr.aria-invalid]="showRegisterError('confirm')" class="field" />
+            @if (showRegisterError('confirm')) {
+              <p class="field-error">Las claves no coinciden</p>
+            }
+          </div>
+
+          @if (errorMessage()) {
+            <p role="alert" class="animate-shake rounded-xl border border-red-400/30 bg-red-500/10 p-3 text-sm text-red-200">
+              {{ errorMessage() }}
+            </p>
+          }
+
+          <button type="submit" class="btn btn-gold w-full py-3">Crear cuenta y entrar</button>
+        </form>
+
+        <p class="mt-4 text-center text-sm text-slate-400">
+          ¿Ya tienes cuenta?
+          <button type="button" (click)="setMode('login')" class="font-semibold text-uco-gold underline">Inicia sesión</button>
+        </p>
+      }
     </section>
   </div>
 </main>

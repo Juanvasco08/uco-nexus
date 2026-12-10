@@ -1,27 +1,39 @@
-<header class="border-b border-white/10 bg-uco-green">
-  <nav class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 p-4">
-    <a [routerLink]="isTeacher() ? '/teacher' : '/student'" class="text-xl font-bold">
-      UCO <span class="text-uco-gold">Nexus</span>
+<header class="sticky top-0 z-30 border-b border-white/10 bg-uco-deep/80 backdrop-blur-xl">
+  <nav class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3">
+    <a [routerLink]="isTeacher() ? '/teacher' : '/student'" class="flex items-center gap-2 font-display text-xl font-extrabold">
+      <span class="grid h-9 w-9 place-items-center rounded-xl bg-gradient-to-br from-uco-gold to-uco-amber text-base text-slate-950 shadow-lg" aria-hidden="true">U</span>
+      <span>UCO <span class="text-gold-grad">Nexus</span></span>
     </a>
 
     <div class="flex items-center gap-3 text-sm">
-      <span>{{ auth.currentUser()?.name }}</span>
-      <span class="rounded-full bg-uco-gold px-3 py-1 font-semibold text-slate-950">
+      <a routerLink="/profile" class="group flex items-center gap-3 rounded-full py-0.5 pr-2 transition-colors hover:bg-white/10"
+        title="Ver mi perfil" [attr.aria-label]="'Mi perfil: ' + displayName()">
+        <span class="grid h-8 w-8 place-items-center rounded-full bg-uco-emerald font-bold ring-2 ring-uco-gold/60 transition-transform group-hover:scale-110" aria-hidden="true">{{ initial() }}</span>
+        <span class="hidden font-medium sm:inline">{{ displayName() }}</span>
+      </a>
+      <span class="pill bg-uco-gold text-slate-950">
         {{ isTeacher() ? 'Docente' : 'Estudiante' }}
       </span>
-      <button type="button" (click)="logout()" class="rounded-xl border border-white/30 px-3 py-1 hover:bg-white/10">
-        Salir
-      </button>
+      <button type="button" (click)="logout()" class="btn btn-ghost px-3 py-1 text-sm">Salir</button>
     </div>
   </nav>
 </header>
 
-<div class="animate-appear mx-auto max-w-6xl space-y-6 p-4">
+<div class="animate-appear mx-auto max-w-6xl space-y-6 p-4 md:py-6">
+  @if (showCounters()) {
     <section class="grid grid-cols-2 gap-3 md:grid-cols-4" aria-label="Resumen">
-     @for (counter of counters(); track counter.label) {
-       <app-stat-card [label]="counter.label" [value]="counter.value" [tone]="counter.tone" />
+      @for (counter of counters(); track counter.label) {
+        @if (counter.tab; as tab) {
+          <button type="button" class="stat-link" (click)="openTeacherTab(tab)"
+            [attr.aria-label]="counter.label + ': ver estudiantes que presentaron el test'">
+            <app-stat-card [label]="counter.label" [value]="counter.value" [tone]="counter.tone" [emptyHint]="counter.hint" />
+          </button>
+        } @else {
+          <app-stat-card [label]="counter.label" [value]="counter.value" [tone]="counter.tone" [emptyHint]="counter.hint" />
         }
+      }
     </section>
+  }
 
   <router-outlet />
 </div>

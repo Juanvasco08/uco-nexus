@@ -1,0 +1,67 @@
+<section class="glass p-5 md:p-6">
+  <div>
+    <h2 class="font-display text-2xl font-extrabold text-gold-grad">Estudiantes que presentaron el test</h2>
+    <p class="text-sm text-slate-400">
+      {{ students().length }} {{ students().length === 1 ? 'estudiante' : 'estudiantes' }} · toca una tarjeta para ver sus intentos y respuestas
+    </p>
+  </div>
+
+  @if (students().length === 0) {
+    <div class="empty-state mt-4">
+      <span class="text-5xl animate-float" aria-hidden="true">🎓</span>
+      <p class="text-lg font-semibold text-slate-100">Aún nadie ha presentado el test</p>
+      <p class="max-w-md text-sm">Cuando un estudiante juegue el reto aparecerá aquí con su nota y sus respuestas.</p>
+    </div>
+  } @else {
+    <ul class="mt-4 grid gap-4 md:grid-cols-2">
+      @for (s of students(); track s.studentId) {
+        <li class="rounded-2xl border border-white/10 bg-black/20 p-4 transition-colors hover:border-uco-gold/40"
+          [class]="openId() === s.studentId ? 'md:col-span-2 !border-uco-gold/50' : ''">
+          <button type="button" (click)="toggle(s.studentId)" [attr.aria-expanded]="openId() === s.studentId"
+            class="flex w-full items-center gap-3 text-left">
+            <span class="grid h-12 w-12 flex-none place-items-center rounded-full text-lg font-extrabold ring-2 ring-white/20"
+              [style.background]="'hsl(' + hue(s.studentName) + ' 55% 32%)'" aria-hidden="true">{{ initial(s.studentName) }}</span>
+            <span class="min-w-0 flex-1">
+              <span class="block truncate font-semibold">{{ s.studentName }}</span>
+              <span class="block text-xs text-slate-400">
+                {{ s.attempts.length }} {{ s.attempts.length === 1 ? 'intento' : 'intentos' }} · último {{ s.last | date: 'dd/MM/yyyy' }}
+              </span>
+            </span>
+            <span class="text-right">
+              <span class="block font-display text-2xl font-extrabold tabular-nums">{{ grade(s.best) }}</span>
+              <span class="pill" [class]="statusView[s.status].classes">{{ statusView[s.status].label }}</span>
+            </span>
+            <span class="text-slate-400 transition-transform" [class.rotate-180]="openId() === s.studentId" aria-hidden="true">▾</span>
+          </button>
+
+          <div class="mt-3 h-2 overflow-hidden rounded-full bg-red-500/40" aria-hidden="true">
+            <div class="h-full rounded-full bg-gradient-to-r from-emerald-500 to-uco-mint transition-all duration-700"
+              [style.width.%]="s.percent"></div>
+          </div>
+          <p class="mt-1.5 text-xs text-slate-400">
+            {{ s.correct }} de {{ s.total }} respuestas correctas ({{ s.percent }}%) · promedio {{ grade(s.average) }}
+          </p>
+
+          @if (openId() === s.studentId) {
+            <ul class="animate-appear mt-3 space-y-2 border-t border-white/10 pt-3">
+              @for (a of s.attempts; track a.id) {
+                <li class="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-xl bg-white/5 px-3 py-2 text-sm">
+                  <span class="text-slate-300">{{ a.createdAt | date: 'dd/MM/yyyy HH:mm' }}</span>
+                  <span class="font-bold">{{ grade(a.finalGrade) }}</span>
+                  <span class="text-emerald-400">{{ a.correct }} ✓</span>
+                  <span class="text-red-400">{{ a.incorrect }} ✗</span>
+                  <span class="ml-auto flex gap-2">
+                    <button type="button" (click)="showAnswers.emit(a)" class="btn btn-emerald px-3 py-1 text-xs"
+                      [attr.aria-label]="'Ver respuestas de ' + a.studentName">Respuestas</button>
+                    <button type="button" (click)="review.emit(a)" class="btn btn-ghost px-3 py-1 text-xs"
+                      [attr.aria-label]="'Ajustar nota de ' + a.studentName">Ajustar nota</button>
+                  </span>
+                </li>
+              }
+            </ul>
+          }
+        </li>
+      }
+    </ul>
+  }
+</section>

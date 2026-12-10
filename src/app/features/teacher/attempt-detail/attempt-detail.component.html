@@ -1,0 +1,88 @@
+<div class="fixed inset-0 z-40 grid place-items-center bg-black/70 p-3 backdrop-blur-sm" (click)="closed.emit()">
+  <section role="dialog" aria-modal="true" [attr.aria-label]="'Respuestas de ' + attempt().studentName"
+    class="glass animate-pop flex max-h-[92vh] w-full max-w-3xl flex-col overflow-hidden !bg-uco-deep/95"
+    (click)="$event.stopPropagation()">
+
+    <header class="border-b border-white/10 p-5">
+      <div class="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <p class="text-xs uppercase tracking-wide text-slate-400">Respuestas del estudiante</p>
+          <h2 class="font-display text-2xl font-extrabold">{{ attempt().studentName }}</h2>
+          <p class="text-sm text-slate-400">{{ attempt().createdAt | date: 'dd/MM/yyyy HH:mm' }}</p>
+        </div>
+        <div class="flex items-center gap-3">
+          <div class="text-right">
+            <p class="font-display text-4xl font-extrabold tabular-nums">{{ grade(attempt().finalGrade) }}</p>
+            <span class="pill" [class]="statusView[attempt().status].classes">{{ statusView[attempt().status].label }}</span>
+          </div>
+          <button type="button" (click)="closed.emit()" class="btn btn-ghost px-3 py-1.5" aria-label="Cerrar">✕</button>
+        </div>
+      </div>
+
+      <div class="mt-3 flex flex-wrap items-center gap-2 text-sm">
+        <span class="pill bg-emerald-500/20 text-emerald-300">✓ {{ attempt().correct }} correctas</span>
+        <span class="pill bg-red-500/20 text-red-300">✗ {{ attempt().incorrect }} incorrectas</span>
+        <span class="pill bg-white/10 text-slate-200">🔥 racha {{ attempt().bestStreak }}</span>
+        @if (attempt().answers?.length) {
+          <button type="button" (click)="onlyMissed.set(!onlyMissed())" [attr.aria-pressed]="onlyMissed()"
+            class="btn btn-ghost ml-auto px-3 py-1 text-xs">
+            {{ onlyMissed() ? 'Ver todas' : 'Ver solo las falladas (' + missed() + ')' }}
+          </button>
+        }
+        <button type="button" (click)="review.emit(attempt())" class="btn btn-gold px-3 py-1 text-xs"
+          [class.ml-auto]="!attempt().answers?.length">Ajustar nota</button>
+      </div>
+    </header>
+
+    <div class="overflow-y-auto p-5">
+      @if (attempt().answers?.length) {
+        @if (attempt().teacherGrade !== undefined) {
+          <p class="mb-3 rounded-xl border border-uco-gold/30 bg-uco-gold/10 p-3 text-sm text-uco-gold">
+            Nota ajustada por el docente (automática: {{ grade(attempt().autoGrade) }}).
+            @if (attempt().teacherComment) { <span class="text-slate-200"> «{{ attempt().teacherComment }}»</span> }
+          </p>
+        }
+        <ol class="space-y-3">
+          @for (a of answers(); track a.questionId) {
+            <li class="rounded-2xl border p-4"
+              [class]="a.ok ? 'border-emerald-400/30 bg-emerald-500/5' : 'border-red-400/40 bg-red-500/10'">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="pill bg-white/10 text-slate-200">{{ a.number }}. {{ a.category }}</span>
+                <span class="pill" [class]="a.ok ? 'bg-emerald-500/20 text-emerald-300' : 'bg-red-500/20 text-red-300'">
+                  {{ a.ok ? '✓ Acertó' : (a.selected === null ? '⏰ Sin responder' : '✗ Se equivocó') }}
+                </span>
+              </div>
+              <p class="mt-2 font-semibold">{{ a.text }}</p>
+              <ul class="mt-2 grid gap-1.5 text-sm md:grid-cols-2">
+                @for (opt of a.options; track $index) {
+                  <li class="rounded-lg border px-3 py-1.5"
+                    [class]="$index === a.correctIndex
+                      ? 'border-emerald-400/60 bg-emerald-500/15 text-emerald-100'
+                      : ($index === a.selected ? 'border-red-400/60 bg-red-500/15 text-red-100' : 'border-white/10 text-slate-400')">
+                    <strong>{{ letters[$index] }}.</strong> {{ opt }}
+                    @if ($index === a.correctIndex) { <span class="ml-1 text-xs">(correcta)</span> }
+                    @if ($index === a.selected && $index !== a.correctIndex) { <span class="ml-1 text-xs">(respuesta del estudiante)</span> }
+                  </li>
+                }
+              </ul>
+              @if (!a.ok && a.explanation) {
+                <p class="mt-2 text-sm text-slate-300">💡 {{ a.explanation }}</p>
+              }
+            </li>
+          } @empty {
+            <li class="empty-state">
+              <span class="text-4xl" aria-hidden="true">🎉</span>
+              <p class="font-semibold text-slate-100">¡Sin errores en este intento!</p>
+            </li>
+          }
+        </ol>
+      } @else {
+        <div class="empty-state">
+          <span class="text-4xl" aria-hidden="true">🗒️</span>
+          <p class="font-semibold text-slate-100">Este intento no tiene detalle de respuestas</p>
+          <p class="max-w-md text-sm">Es una nota registrada manualmente. Los intentos jugados por el estudiante sí guardan cada respuesta.</p>
+        </div>
+      }
+    </div>
+  </section>
+</div>

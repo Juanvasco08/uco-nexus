@@ -1,0 +1,22 @@
+<section class="glass p-5 md:p-6">
+  <h2 class="font-display text-2xl font-extrabold text-gold-grad">🏆 Tabla de líderes</h2>
+  <p class="text-sm text-slate-400">Estudiantes ordenados por su mejor nota</p>
+
+  <ol class="mt-4 space-y-2">
+    @for (s of leaderboard(); track s.studentId; let i = $index) {
+      <li class="flex items-center gap-3 rounded-xl border border-white/10 bg-black/20 p-3">
+        <span class="w-8 text-center text-xl" aria-hidden="true">{{ medals[i] ?? (i + 1) }}</span>
+        <span class="min-w-0 flex-1">
+          <span class="block truncate font-semibold">{{ s.studentName }}</span>
+          <span class="text-xs text-slate-400">{{ s.attempts.length }} {{ s.attempts.length === 1 ? 'intento' : 'intentos' }} · {{ s.percent }}% correctas</span>
+        </span>
+        <span class="font-display text-2xl font-extrabold tabular-nums text-uco-gold">{{ grade(s.best) }}</span>
+      </li>
+    } @empty {
+      <li class="empty-state">
+        <span class="text-4xl" aria-hidden="true">🏆</span>
+        <p class="font-semibold text-slate-100">Aún no hay estudiantes en la tabla</p>
+      </li>
+    }
+  </ol>
+</section>

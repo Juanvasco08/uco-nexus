@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
 import type { GradeStatus } from '../models/attempt.model';
+import { toFiniteNumber } from '../../shared/utils/text.utils';
 
 @Injectable({ providedIn: 'root' })
 export class GradingService {
@@ -8,17 +9,19 @@ export class GradingService {
   readonly outstandingGrade = 4.5;
 
   calculateGrade(correct: number, total: number): number {
-    if (total <= 0) return 0;
+    const safeTotal = toFiniteNumber(total);
+    if (safeTotal <= 0) return 0;
 
-    const validCorrect = Math.min(Math.max(correct, 0), total);
-    const grade = (validCorrect / total) * this.maxGrade;
+    const validCorrect = Math.min(Math.max(toFiniteNumber(correct), 0), safeTotal);
+    const grade = (validCorrect / safeTotal) * this.maxGrade;
 
     return Math.round(grade * 10) / 10;
   }
 
   getStatus(grade: number): GradeStatus {
-    if (grade >= this.outstandingGrade) return 'outstanding';
-    if (grade >= this.passingGrade) return 'passed';
+    const safe = toFiniteNumber(grade);
+    if (safe >= this.outstandingGrade) return 'outstanding';
+    if (safe >= this.passingGrade) return 'passed';
     return 'failed';
   }
 }

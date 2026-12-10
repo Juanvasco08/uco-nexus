@@ -28,4 +28,16 @@ describe('StorageService', () => {
     service.remove('x');
     expect(service.read('x', 0)).toBe(0);
   });
+
+  it('trata "null" y texto vacío como ausencia de dato', () => {
+    localStorage.setItem('x', 'null');
+    expect(service.read('x', 'respaldo')).toBe('respaldo');
+    localStorage.setItem('x', '   ');
+    expect(service.read('x', 'respaldo')).toBe('respaldo');
+  });
+
+  it('descarta datos que no pasan la validación', () => {
+    localStorage.setItem('x', '{"a":1}');
+    expect(service.read<number[]>('x', [], Array.isArray)).toEqual([]);
+  });
 });

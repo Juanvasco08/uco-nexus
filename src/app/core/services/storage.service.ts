@@ -2,10 +2,20 @@ import { Injectable } from '@angular/core';
 
 @Injectable({ providedIn: 'root' })
 export class StorageService {
-  read<T>(key: string, fallback: T): T {
+  /**
+   * Lee y parsea un valor. Devuelve `fallback` si no existe, está dañado,
+   * es `null` o no supera la validación opcional `guard`.
+   */
+  read<T>(key: string, fallback: T, guard?: (value: unknown) => value is T): T {
     try {
       const raw = localStorage.getItem(key);
-      return raw ? (JSON.parse(raw) as T) : fallback;
+      if (raw === null || raw.trim() === '') return fallback;
+
+      const parsed: unknown = JSON.parse(raw);
+      if (parsed === null || parsed === undefined) return fallback;
+      if (guard && !guard(parsed)) return fallback;
+
+      return parsed as T;
     } catch {
       return fallback;
     }
@@ -20,6 +30,10 @@ export class StorageService {
   }
 
   remove(key: string): void {
-    localStorage.removeItem(key);
+    try {
+      localStorage.removeItem(key);
+    } catch {
+      console.warn(`No se pudo eliminar ${key}`);
+    }
   }
 }

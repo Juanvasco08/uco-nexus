@@ -1,11 +1,62 @@
-<main class="space-y-4">
-  @if (phase() === 'ready') {
-    <section class="rounded-3xl bg-gradient-to-br from-uco-green to-uco-emerald p-8 text-center">
-      <h1 class="text-3xl font-bold">Reto Nexus</h1>
-      <p class="mt-2">{{ total }} preguntas · {{ seconds }} segundos cada una · mantén tu racha</p>
-      <button type="button" (click)="start()" class="mt-6 rounded-xl bg-uco-gold px-6 py-2 font-semibold text-slate-950">
-        Comenzar
-      </button>
+<main class="space-y-5">
+  @if (noQuestions) {
+    <section class="empty-state">
+      <span class="text-5xl" aria-hidden="true">📭</span>
+      <p class="text-lg font-semibold text-slate-100">Todavía no hay preguntas disponibles</p>
+      <p class="max-w-sm text-sm">El reto de Cultura General se activará cuando haya preguntas cargadas.</p>
+      <a routerLink="/student" class="btn btn-ghost mt-2">Volver al panel</a>
+    </section>
+  } @else if (phase() === 'ready' && exhausted()) {
+    <section class="hero-uco animate-appear p-8 text-center md:p-12">
+      <div class="relative">
+        <span class="text-7xl" aria-hidden="true">🏆</span>
+        <h1 class="mt-4 font-display text-3xl font-extrabold md:text-4xl">¡Completaste todo el banco de preguntas!</h1>
+        <p class="mx-auto mt-3 max-w-md text-emerald-50/90">
+          Ya respondiste las {{ bankSize }} preguntas de Cultura General. No se repiten las mismas preguntas:
+          cuando se agreguen nuevas, podrás jugar otra vez.
+        </p>
+        <div class="mt-6 flex flex-wrap justify-center gap-3">
+          @if (missed().length > 0) {
+            <button type="button" (click)="startReview()" class="btn btn-emerald px-6 py-3">🔁 Repasar mis errores ({{ missed().length }})</button>
+          }
+          <a routerLink="/student" class="btn btn-gold px-6 py-3">Volver al panel</a>
+        </div>
+      </div>
+    </section>
+  } @else if (phase() === 'ready') {
+    <section class="hero-uco animate-appear p-8 text-center md:p-12">
+      <div class="relative">
+        <span class="inline-block text-7xl animate-float" aria-hidden="true">🧠</span>
+        <p class="pill mt-4 bg-black/25 text-uco-gold">Cultura General</p>
+        <h1 class="mt-3 font-display text-4xl font-extrabold md:text-5xl">Reto <span class="text-gold-grad">Nexus</span></h1>
+        <p class="mx-auto mt-3 max-w-md text-emerald-50/90">
+          {{ total() }} preguntas · {{ seconds }} segundos cada una · mantén tu racha y gana puntos extra por rapidez.
+        </p>
+        <p class="mt-2 text-sm text-uco-gold">
+          Preguntas nuevas para ti: {{ unseenCount() }} de {{ bankSize }}. Cada intento trae preguntas distintas.
+        </p>
+
+        <div class="mx-auto mt-6 flex max-w-md flex-wrap justify-center gap-2 text-xs">
+          <span class="pill bg-black/25">🌍 Geografía</span>
+          <span class="pill bg-black/25">🔬 Ciencia</span>
+          <span class="pill bg-black/25">📜 Historia</span>
+          <span class="pill bg-black/25">🎨 Arte</span>
+          <span class="pill bg-black/25">🏅 Deportes</span>
+          <span class="pill bg-black/25">🇨🇴 Colombia</span>
+        </div>
+
+        <div class="mt-8 flex flex-wrap items-center justify-center gap-3">
+          <button type="button" (click)="start()" class="btn btn-gold px-8 py-3 text-lg">Comenzar</button>
+          @if (missed().length > 0) {
+            <button type="button" (click)="startReview()" class="btn btn-emerald px-5 py-3 text-sm"
+              title="Practica las preguntas que fallaste. No cambia tu nota.">🔁 Repasar mis errores ({{ missed().length }})</button>
+          }
+          <button type="button" (click)="toggleImages()" [attr.aria-pressed]="showImages()" class="btn btn-ghost px-4 py-3 text-sm">
+            {{ showImages() ? '🖼️ Imágenes: activadas' : '🔤 Solo texto' }}
+          </button>
+        </div>
+        <p class="mt-4 text-xs text-emerald-100/70">Atajos: teclas 1-4 (o A-D) para responder · Enter para continuar</p>
+      </div>
     </section>
   } @else {
     <section class="grid grid-cols-2 gap-3 md:grid-cols-5" aria-label="Marcador">
@@ -17,55 +68,104 @@
     </section>
 
     @if (phase() === 'finished') {
-      <section class="rounded-3xl border border-white/10 bg-white/5 p-8 text-center">
-        <p class="text-slate-400">Tu calificación</p>
-        <p class="mt-2 text-6xl font-bold"
-          [class.text-uco-gold]="status() === 'outstanding'"
-          [class.text-emerald-400]="status() === 'passed'"
-          [class.text-red-400]="status() === 'failed'">
-          {{ grade().toFixed(1) }}
-        </p>
-        <p class="mt-2">Mejor racha: {{ bestStreak() }}</p>
-        <div class="mt-6 flex justify-center gap-3">
-          <button type="button" (click)="start()" class="rounded-xl bg-uco-gold px-4 py-2 font-semibold text-slate-950">
-            Repetir
-          </button>
-          <a routerLink="/student" class="rounded-xl border border-white/30 px-4 py-2">Volver al panel</a>
+      <section appTilt="4" class="glass animate-appear p-8 text-center">
+        <p class="text-slate-400">{{ reviewMode() ? '🔁 Repaso de errores' : 'Tu calificación' }}</p>
+
+        <div class="mx-auto mt-4 grid h-44 w-44 place-items-center rounded-full p-2 shadow-2xl animate-pop"
+          [style.background]="ringBackground()">
+          <div class="grid h-full w-full place-items-center rounded-full bg-uco-deep">
+            <div>
+              <p class="font-display text-6xl font-extrabold tabular-nums"
+                [class.text-uco-gold]="status() === 'outstanding'"
+                [class.text-emerald-400]="status() === 'passed'"
+                [class.text-red-400]="status() === 'failed'">
+                {{ grade().toFixed(1) }}
+              </p>
+              <p class="text-xs text-slate-400">de 5.0</p>
+            </div>
+          </div>
+        </div>
+
+        <p class="mt-5 text-lg font-semibold">{{ correct() }} de {{ total() }} correctas · {{ percentCorrect() }}%</p>
+        <p class="mt-1 text-slate-300">Mejor racha: {{ bestStreak() }} · Puntaje: {{ score() }}</p>
+        <p class="mx-auto mt-3 max-w-md text-sm text-slate-300">{{ resultMessage() }}</p>
+        @if (reviewMode()) {
+          <p class="mt-2 text-xs text-emerald-300">Modo repaso: las que acertaste salen de tu lista de errores y tu nota no cambia.</p>
+        } @else if (!saved()) {
+          <p class="mt-2 text-xs text-slate-500">Este resultado no se guardó en tu historial.</p>
+        }
+
+        <div class="mt-6 flex flex-wrap justify-center gap-3">
+          @if (missed().length > 0) {
+            <button type="button" (click)="startReview()" class="btn btn-emerald">🔁 Repasar mis errores ({{ missed().length }})</button>
+          }
+          @if (unseenCount() > 0) {
+            <button type="button" (click)="start()" class="btn btn-gold">🔁 Jugar con preguntas nuevas ({{ unseenCount() }} disponibles)</button>
+          } @else {
+            <p class="w-full text-sm text-uco-gold">🏆 Ya viste todas las preguntas del banco.</p>
+          }
+          <a routerLink="/student" class="btn btn-ghost">Volver al panel</a>
         </div>
       </section>
     } @else {
-      <section class="rounded-3xl border border-white/10 bg-white/5 p-6">
-        <p class="text-sm text-uco-gold">{{ question().category }} · {{ index() + 1 }} de {{ total }}</p>
-        <div class="mt-3 h-2 overflow-hidden rounded-full bg-slate-800" aria-hidden="true">
-  <div class="h-full transition-all duration-1000 ease-linear"
-    [class]="secondsLeft() <= 5 ? 'bg-red-500' : 'bg-uco-gold'"
-    [style.width.%]="(secondsLeft() / seconds) * 100"></div>
-</div>
-        <h2 class="mt-2 text-xl font-semibold">{{ question().text }}</h2>
+      <section class="glass animate-appear p-5 md:p-6">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="pill" [class]="theme().badge">{{ question().category }}</span>
+          <p class="text-sm text-slate-300">Pregunta {{ index() + 1 }} de {{ total() }}</p>
+        </div>
 
-        <div class="mt-4 grid gap-3 md:grid-cols-2">
-          @for (option of question().options; track option) {
+        <div class="mt-3 h-2.5 overflow-hidden rounded-full bg-white/10" aria-hidden="true">
+          <div class="h-full rounded-full transition-all duration-1000 ease-linear"
+            [class]="secondsLeft() <= 5 ? 'bg-red-500' : 'bg-gradient-to-r from-uco-gold to-uco-amber'"
+            [style.width.%]="(secondsLeft() / seconds) * 100"></div>
+        </div>
+
+        <!-- Ilustración: imagen si existe y carga; si no, emoji sobre degradado. Con "solo texto" se oculta. -->
+        <div class="mt-5 grid gap-5" [class]="showImages() ? 'md:grid-cols-[14rem_1fr]' : ''">
+          @if (showImages()) {
+            <div appTilt="10"
+              class="relative grid h-36 place-items-center overflow-hidden rounded-2xl bg-gradient-to-br ring-1 ring-white/15 md:h-full md:min-h-40"
+              [class]="theme().gradient" aria-hidden="true">
+              @if (hasImage()) {
+                <img [src]="question().image" [alt]="question().imageAlt ?? ''" (error)="onImageError()"
+                  loading="lazy" class="h-full w-full object-cover" />
+              } @else {
+                <span class="text-7xl drop-shadow-lg animate-float">{{ emoji() }}</span>
+              }
+            </div>
+          }
+
+          <div class="self-center">
+            <h2 class="font-display text-2xl font-bold leading-snug">{{ question().text }}</h2>
+          </div>
+        </div>
+
+        <div class="mt-5 grid gap-3 md:grid-cols-2" role="group" aria-label="Opciones de respuesta">
+          @for (option of question().options; track $index) {
             <button type="button" (click)="answer($index)" [disabled]="phase() === 'feedback'"
-              class="rounded-xl border p-4 text-left" [class]="optionClass($index)">
-              {{ option }}
+              class="option" [class]="optionClass($index)">
+              <span class="option-key">{{ letters[$index] }}</span>
+              <span class="font-medium">{{ option }}</span>
             </button>
+          } @empty {
+            <p class="text-slate-400 md:col-span-2">Esta pregunta no tiene opciones disponibles.</p>
           }
         </div>
 
         @if (phase() === 'feedback') {
-          <div class="mt-4 rounded-xl bg-slate-900 p-4" role="status">
-            <p class="font-semibold">
+          <div class="animate-appear mt-5 rounded-2xl border border-white/10 bg-black/30 p-4" role="status">
+            <p class="text-lg font-bold">
               @if (selected() === question().correctIndex) {
-                ¡Correcto!
+                🎉 ¡Correcto!
               } @else if (selected() === null) {
-                Se acabó el tiempo
+                ⏰ Se acabó el tiempo
               } @else {
-                Incorrecto
+                ❌ Incorrecto
               }
             </p>
             <p class="mt-1 text-slate-300">{{ question().explanation }}</p>
-            <button type="button" (click)="next()" class="mt-3 rounded-xl bg-uco-emerald px-4 py-2">
-              {{ isLast() ? 'Ver resultado' : 'Siguiente' }}
+            <button type="button" (click)="next()" class="btn btn-emerald mt-3">
+              {{ isLast() ? 'Ver resultado' : 'Siguiente' }} →
             </button>
           </div>
         }

@@ -1,4 +1,12 @@
-<article class="rounded-2xl border border-white/10 bg-white/5 p-4 backdrop-blur">
-  <p class="text-sm text-slate-400">{{ label() }}</p>
-  <p class="mt-1 text-3xl font-bold" [class]="toneClass()">{{ value() }}</p>
+<article appTilt="9" class="glass p-4">
+  <div class="flex items-center justify-between">
+    <p class="text-sm font-medium text-slate-300">{{ label() }}</p>
+    <span class="text-base opacity-80" aria-hidden="true">{{ icon() }}</span>
+  </div>
+  <p class="mt-1 font-display text-4xl font-extrabold tabular-nums" [class]="isEmpty() ? 'text-slate-500' : toneClass()">
+    {{ display() }}
+  </p>
+  @if (isEmpty() && emptyHint()) {
+    <p class="mt-1 text-xs text-slate-400">{{ emptyHint() }}</p>
+  }
 </article>

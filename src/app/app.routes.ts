@@ -5,6 +5,7 @@ import { LoginComponent } from './features/auth/login/login.component';
 import { StudentDashboardComponent } from './features/student/dashboard/student-dashboard.component';
 import { TeacherDashboardComponent } from './features/teacher/dashboard/teacher-dashboard.component';
 import { HomeLayoutComponent } from './layout/home-layout/home-layout.component';
+import { ProfileComponent } from './features/profile/profile.component';
 import { ChallengeComponent } from './features/student/challenge/challenge.component';
 
 export const routes: Routes = [
@@ -33,6 +34,7 @@ export const routes: Routes = [
         canActivate: [roleGuard('teacher')],
         title: 'Docente · UCO Nexus',
       },
+      { path: 'profile', component: ProfileComponent, title: 'Mi perfil · UCO Nexus' },
     ],
   },
   { path: '**', redirectTo: 'login' },

@@ -21,4 +21,14 @@ describe('StatCardComponent', () => {
     const fixture = await create();
     expect(fixture.componentInstance.toneClass()).toBe('text-emerald-400');
   });
+
+  it('atenúa y explica un contador en cero', async () => {
+    const fixture = TestBed.createComponent(StatCardComponent);
+    fixture.componentRef.setInput('label', 'Intentos');
+    fixture.componentRef.setInput('value', 0);
+    fixture.componentRef.setInput('emptyHint', 'Aún sin intentos');
+    await fixture.whenStable();
+    expect(fixture.componentInstance.isEmpty()).toBe(true);
+    expect(fixture.nativeElement.textContent).toContain('Aún sin intentos');
+  });
 });

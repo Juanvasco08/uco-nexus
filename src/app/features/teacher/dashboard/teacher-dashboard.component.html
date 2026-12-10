@@ -1,50 +1,120 @@
-<main class="space-y-4">
-  <app-grade-form [attempt]="selected()" (saved)="selected.set(null)" (cancelled)="selected.set(null)" />
+<main class="space-y-5">
+  @if (tab() === 'attempts' || selected()) {
+    <app-grade-form [attempt]="selected()" (saved)="selected.set(null)" (cancelled)="selected.set(null)" />
+  }
 
-  <section class="rounded-3xl border border-white/10 bg-white/5 p-6">
-    <div class="flex flex-wrap items-center justify-between gap-3">
-      <h1 class="text-2xl font-bold text-uco-gold">Intentos de estudiantes</h1>
-      <button type="button" (click)="restore()" class="rounded-xl border border-white/30 px-3 py-1 text-sm">
-        Restaurar datos
+  <nav class="glass flex flex-wrap gap-2 p-2" role="tablist" aria-label="Secciones del docente">
+    @for (t of tabs(); track t.id) {
+      <button type="button" role="tab" (click)="setTab(t.id)" [attr.aria-selected]="tab() === t.id"
+        class="tab" [class.tab-active]="tab() === t.id">
+        <span aria-hidden="true">{{ t.icon }}</span> {{ t.label }}
+        @if (t.count !== null) { <span class="tab-count">{{ t.count }}</span> }
       </button>
-    </div>
+    }
+  </nav>
 
-    <div class="mt-4 overflow-x-auto">
-      <table class="w-full text-left text-sm">
-        <thead class="text-slate-400">
-          <tr>
-            <th class="p-2">Estudiante</th>
-            <th class="p-2">Correctas</th>
-            <th class="p-2">Incorrectas</th>
-            <th class="p-2">Automática</th>
-            <th class="p-2">Final</th>
-            <th class="p-2">Estado</th>
-            <th class="p-2">Acción</th>
-          </tr>
-        </thead>
-        <tbody>
-          @for (row of rows(); track row.id) {
-            <tr class="border-t border-white/10">
-              <td class="p-2">{{ row.studentName }}</td>
-              <td class="p-2 text-emerald-400">{{ row.correct }}</td>
-              <td class="p-2 text-red-400">{{ row.incorrect }}</td>
-              <td class="p-2">{{ row.autoGrade.toFixed(1) }}</td>
-              <td class="p-2 font-bold">{{ row.finalGrade.toFixed(1) }}</td>
-              <td class="p-2">
-                <span class="rounded-full px-3 py-1" [class]="statusView[row.status].classes">
-                  {{ statusView[row.status].label }}
-                </span>
-              </td>
-              <td class="p-2">
-                <button type="button" (click)="selected.set(row)" class="text-uco-gold underline"
-                  [attr.aria-label]="'Revisar a ' + row.studentName">Revisar</button>
-              </td>
-            </tr>
-          } @empty {
-            <tr><td colspan="7" class="p-4 text-slate-400">No hay intentos registrados.</td></tr>
-          }
-        </tbody>
-      </table>
-    </div>
-  </section>
+  @switch (tab()) {
+    @case ('attempts') {
+      <section class="glass animate-appear p-5 md:p-6">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h1 class="font-display text-2xl font-extrabold text-gold-grad">Intentos de estudiantes</h1>
+            <p class="text-sm text-slate-400">
+              {{ rows().length }} {{ rows().length === 1 ? 'intento registrado' : 'intentos registrados' }}
+            </p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" (click)="restore()" class="btn btn-ghost px-3 py-1.5 text-sm">↺ Restaurar datos</button>
+          </div>
+        </div>
+
+        @if (rows().length === 0) {
+          <div class="empty-state mt-4">
+            <span class="text-5xl animate-float" aria-hidden="true">🗂️</span>
+            <p class="text-lg font-semibold text-slate-100">No hay intentos registrados</p>
+            <p class="max-w-md text-sm">
+              Cuando los estudiantes jueguen el reto aparecerán aquí. También puedes registrar una nota manual
+              con el formulario de arriba o restaurar los datos de ejemplo.
+            </p>
+            <button type="button" (click)="restore()" class="btn btn-emerald mt-2">Restaurar datos de ejemplo</button>
+          </div>
+        } @else {
+          <label class="mt-4 block text-sm font-medium text-slate-200">Buscar estudiante
+            <input type="search" class="field" placeholder="Escribe un nombre…"
+              [value]="query()" (input)="query.set($any($event.target).value)" />
+          </label>
+
+          <div class="mt-4 overflow-x-auto rounded-2xl border border-white/10">
+            <table class="w-full min-w-[40rem] text-left text-sm">
+              <thead class="bg-black/30 text-xs uppercase tracking-wide text-slate-400">
+                <tr>
+                  <th scope="col" class="p-3">Estudiante</th>
+                  <th scope="col" class="p-3">Correctas</th>
+                  <th scope="col" class="p-3">Incorrectas</th>
+                  <th scope="col" class="p-3">Automática</th>
+                  <th scope="col" class="p-3">Final</th>
+                  <th scope="col" class="p-3">Estado</th>
+                  <th scope="col" class="p-3">Acción</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (row of filteredRows(); track row.id) {
+                  <tr class="border-t border-white/10 transition-colors hover:bg-white/5">
+                    <td class="p-3 font-medium">{{ row.studentName }}</td>
+                    <td class="p-3 text-emerald-400">{{ row.correct }}</td>
+                    <td class="p-3 text-red-400">{{ row.incorrect }}</td>
+                    <td class="p-3">{{ grade(row.autoGrade) }}</td>
+                    <td class="p-3 font-bold">
+                      @if (editingId() === row.id) {
+                        <form class="flex items-center gap-1.5" (submit)="$event.preventDefault(); saveEdit(row)">
+                          <input type="text" inputmode="decimal" class="field !mt-0 !w-20 !py-1 text-center" aria-label="Nueva nota"
+                            [value]="draft()" (input)="draft.set($any($event.target).value)" (keydown.escape)="cancelEdit()" />
+                          <button type="submit" class="btn btn-gold px-2 py-1 text-xs" aria-label="Guardar nota">✓</button>
+                          <button type="button" class="btn btn-ghost px-2 py-1 text-xs" (click)="cancelEdit()" aria-label="Cancelar">✕</button>
+                        </form>
+                        @if (editError()) { <span class="field-error block font-normal">{{ editError() }}</span> }
+                      } @else {
+                        <button type="button" (click)="startEdit(row)" class="group inline-flex items-center gap-1.5 rounded-lg px-1.5 py-0.5 transition-colors hover:bg-white/10"
+                          [attr.aria-label]="'Editar la nota de ' + row.studentName" title="Editar nota">
+                          {{ grade(row.finalGrade) }} <span class="text-xs opacity-60 group-hover:opacity-100" aria-hidden="true">✏️</span>
+                        </button>
+                      }
+                    </td>
+                    <td class="p-3">
+                      <span class="pill" [class]="statusView[row.status].classes">
+                        {{ statusView[row.status].label }}
+                      </span>
+                    </td>
+                    <td class="p-3">
+                      <span class="flex flex-wrap gap-2">
+                        <button type="button" (click)="review(row)" class="btn btn-gold px-3 py-1 text-xs"
+                          [attr.aria-label]="'Revisar a ' + row.studentName">Revisar</button>
+                        <button type="button" (click)="openDetail(row)" class="btn btn-emerald px-3 py-1 text-xs"
+                          [attr.aria-label]="'Ver respuestas de ' + row.studentName">Respuestas</button>
+                      </span>
+                    </td>
+                  </tr>
+                } @empty {
+                  <tr><td colspan="7" class="p-6 text-center text-slate-400">Ningún estudiante coincide con «{{ query() }}».</td></tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+      </section>
+    }
+    @case ('students') {
+      <app-students-panel class="block animate-appear" [students]="students()" (showAnswers)="openDetail($event)" (review)="review($event)" />
+    }
+    @case ('questions') {
+      <app-question-bank class="block animate-appear" [attempts]="rows()" />
+    }
+    @case ('leaderboard') {
+      <app-leaderboard class="block animate-appear" [students]="students()" />
+    }
+  }
+
+  @if (detail(); as d) {
+    <app-attempt-detail [attempt]="d" (closed)="closeDetail()" (review)="review($event)" />
+  }
 </main>

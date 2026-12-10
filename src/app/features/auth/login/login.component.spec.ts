@@ -44,8 +44,74 @@ describe('LoginComponent', () => {
     expect(navigate).toHaveBeenCalledWith(['/student']);
   });
 
+  it('ya no muestra los botones de acceso rápido y sí las credenciales desplegables', () => {
+    const text = fixture.nativeElement.textContent;
+    expect(text).not.toContain('Acceso rápido');
+    expect(fixture.nativeElement.querySelectorAll('details').length).toBe(2);
+    expect(text).toContain('docente@uco.test');
+    expect(text).toContain('estudiante@uco.test');
+  });
+
+  it('rellena el formulario con las credenciales de prueba y entra', async () => {
+    component.fillDemo('teacher');
+    await submit();
+    expect(navigate).toHaveBeenCalledWith(['/teacher']);
+  });
+
   it('permite el acceso rápido del docente', () => {
     component.quickAccess('teacher');
     expect(navigate).toHaveBeenCalledWith(['/teacher']);
+  });
+
+  it('acepta correo y clave pegados con espacios invisibles', async () => {
+    component.form.setValue({ email: ' \u200Bestudiante@uco.test ', password: `\u00A0${DEMO_PASSWORD}\u200B\n` });
+    await submit();
+    expect(navigate).toHaveBeenCalledWith(['/student']);
+  });
+
+  it('explica cuando la cuenta no existe', async () => {
+    component.form.setValue({ email: 'nadie@uco.test', password: 'abcdef' });
+    await submit();
+    expect(fixture.nativeElement.textContent).toContain('Registrarse');
+    expect(navigate).not.toHaveBeenCalled();
+  });
+
+  describe('registro', () => {
+    const fill = (over: Partial<Record<'name' | 'email' | 'password' | 'confirm', string>> = {}) =>
+      component.registerForm.setValue({
+        name: 'Ana Pérez', email: 'ana@correo.com', password: 'ClaveSegura1', confirm: 'ClaveSegura1', ...over,
+      });
+
+    const register = async () => {
+      component.setMode('register');
+      await fixture.whenStable();
+      fixture.nativeElement.querySelector('form').dispatchEvent(new Event('submit'));
+      await fixture.whenStable();
+    };
+
+    it('muestra errores si se envía vacío', async () => {
+      await register();
+      expect(fixture.nativeElement.textContent).toContain('Escribe tu nombre');
+      expect(navigate).not.toHaveBeenCalled();
+    });
+
+    it('crea la cuenta y entra', async () => {
+      fill();
+      await register();
+      expect(navigate).toHaveBeenCalledWith(['/student']);
+    });
+
+    it('avisa si las claves no coinciden', async () => {
+      fill({ confirm: 'claveSegura1' });
+      await register();
+      expect(fixture.nativeElement.textContent).toContain('no coinciden');
+      expect(navigate).not.toHaveBeenCalled();
+    });
+
+    it('avisa si el correo ya existe', async () => {
+      fill({ email: 'estudiante@uco.test' });
+      await register();
+      expect(fixture.nativeElement.textContent).toContain('ya tiene una cuenta');
+    });
   });
 });
